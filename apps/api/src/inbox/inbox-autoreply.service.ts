@@ -32,8 +32,17 @@ interface ClaimedJob {
   version: number;
   attempts: number;
 }
+/**
+ * Respuesta cuando la IA no puede contestar.
+ *
+ * No da por hecho que el cliente ya planteo una consulta (puede haber escrito
+ * solo "hola") y le pide lo que el equipo necesitara para atenderle.
+ */
 const HOLD =
-  'Recibimos tu mensaje. El asistente no pudo completar la consulta; he avisado al equipo para que te ayude por aquí.';
+  'Gracias por escribir a CONIT. En este momento el asistente automático no está disponible; una persona del equipo te responderá por aquí lo antes posible. Mientras tanto, cuéntanos tu empresa y en qué te podemos ayudar.';
+
+/** Si la IA sigue sin poder contestar, el aviso de espera no se repite antes de este plazo. */
+const HOLD_REPEAT_MS = 60 * 60 * 1000;
 
 /**
  * Cola persistente con arrendamiento. Cada mensaje se registra junto con su trabajo.
@@ -432,6 +441,16 @@ export class InboxAutoReplyService implements OnModuleInit, OnModuleDestroy {
       orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
     });
     if (!latest || latest.direction !== 'INBOUND') return;
+    // Repetir el mismo aviso a cada mensaje solo irrita al cliente: el equipo
+    // ya esta avisado y respondera por aqui.
+    const recentHold = await this.prisma.whatsappMessage.count({
+      where: {
+        conversationId,
+        aiAction: 'hold',
+        createdAt: { gte: new Date(Date.now() - HOLD_REPEAT_MS) },
+      },
+    });
+    if (recentHold > 0) return;
     if (await this.send(conversationId, latest.id, HOLD, 'hold', token))
       await this.tools.notify(
         'WhatsApp necesita atención humana',

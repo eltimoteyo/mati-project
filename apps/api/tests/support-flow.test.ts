@@ -156,6 +156,14 @@ describe('Escenarios de la respuesta automática', () => {
     expect(env.agent.run).not.toHaveBeenCalled();
     expect(env.tools.escalate).not.toHaveBeenCalled();
     expect(env.conversations.recordOutbound.mock.calls[0]![0].aiAction).toBe('hold');
+    expect(env.cloud.sendText.mock.calls[0]![0].body).toContain('cuéntanos tu empresa');
+  });
+  it('sin IA no repite el aviso de espera en cada mensaje', async () => {
+    const env = setup({ available: false });
+    // Primera consulta: respuestas de la ultima hora; segunda: avisos de espera.
+    env.prisma.whatsappMessage.count.mockResolvedValueOnce(0).mockResolvedValueOnce(1);
+    await env.respond();
+    expect(env.cloud.sendText).not.toHaveBeenCalled();
   });
   it('no envía una respuesta obsoleta si acaba de entrar otro mensaje', async () => {
     const env = setup();
