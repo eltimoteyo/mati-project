@@ -42,6 +42,19 @@ const duration = (defaultValue: string) =>
     })
     .default(defaultValue);
 
+/**
+ * Clave de un proveedor externo.
+ *
+ * Al copiarla desde un editor de variables es facil arrastrar comillas o
+ * espacios ("sk-ant-..."), y el proveedor la rechaza con un 401 que no dice
+ * por que. Se quitan antes de usarla.
+ */
+const apiKey = () =>
+  z
+    .string()
+    .transform((value) => value.trim().replace(/^(['"])(.*)\1$/, '$2').trim())
+    .optional();
+
 const SECRET_MIN_LENGTH = 32;
 
 export const envSchema = z.object({
@@ -95,8 +108,8 @@ export const envSchema = z.object({
   // --- Asistente de IA ------------------------------------------------------
   // Todas opcionales: sin clave, el modulo se declara no disponible y el resto
   // del sistema arranca y funciona igual.
-  OPENROUTER_API_KEY: z.string().trim().optional(),
-  AI_PROVIDER: z.enum(['openrouter', 'anthropic']).default('openrouter'),
+  OPENROUTER_API_KEY: apiKey(),
+  AI_PROVIDER: z.enum(['openrouter', 'anthropic', 'gemini']).default('openrouter'),
   AI_MODEL_AGENT: z.string().trim().min(1).optional(),
   AI_MODEL_FAST: z.string().trim().min(1).optional(),
   OPENROUTER_MODEL_AGENT: z.string().trim().min(1).optional(),
@@ -113,13 +126,22 @@ export const envSchema = z.object({
   ),
   AI_DAILY_BUDGET_USD: z.coerce.number().nonnegative().default(0),
   AI_ALLOWED_DOMAINS: z.string().default('conit.pe,conit.novatec.ink'),
-  ANTHROPIC_API_KEY: z.string().trim().optional(),
+  ANTHROPIC_API_KEY: apiKey(),
   ANTHROPIC_BASE_URL: z.string().url().default('https://api.anthropic.com/v1'),
   ANTHROPIC_API_VERSION: z
     .string()
     .regex(/^\d{4}-\d{2}-\d{2}$/)
     .default('2026-10-21'),
   ANTHROPIC_MODEL: z.string().trim().default('claude-sonnet-5-5'),
+  /** Google Gemini por su interfaz compatible con OpenAI (Google AI Studio). */
+  GEMINI_API_KEY: apiKey(),
+  GEMINI_MODEL: z.string().trim().default('gemini-2.5-flash'),
+  /** Modelo para tareas cortas; vacio usa GEMINI_MODEL. */
+  GEMINI_MODEL_FAST: z.string().trim().min(1).optional(),
+  GEMINI_BASE_URL: z
+    .string()
+    .url()
+    .default('https://generativelanguage.googleapis.com/v1beta/openai'),
   AI_EMBEDDING_MODEL: z.string().trim().optional(),
   AI_VECTOR_ENABLED: envBoolean(false),
   AI_DNSBL_ZONES: z.string().default(''),

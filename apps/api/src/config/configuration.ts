@@ -10,6 +10,33 @@ import { type Env, envSchema } from './env.validation';
  * mediante `ConfigService<AppConfig, true>`. Ningun modulo lee `process.env`
  * directamente: asi el origen de la configuracion es unico y auditable.
  */
+/** Clave, modelos y direccion del proveedor de IA elegido con AI_PROVIDER. */
+function aiProvider(env: Env) {
+  switch (env.AI_PROVIDER) {
+    case 'anthropic':
+      return {
+        apiKey: env.ANTHROPIC_API_KEY,
+        model: env.ANTHROPIC_MODEL,
+        agentModel: env.ANTHROPIC_MODEL,
+        baseUrl: env.ANTHROPIC_BASE_URL,
+      };
+    case 'gemini':
+      return {
+        apiKey: env.GEMINI_API_KEY,
+        model: env.GEMINI_MODEL_FAST ?? env.GEMINI_MODEL,
+        agentModel: env.GEMINI_MODEL,
+        baseUrl: env.GEMINI_BASE_URL,
+      };
+    default:
+      return {
+        apiKey: env.OPENROUTER_API_KEY,
+        model: env.OPENROUTER_MODEL_FAST ?? env.OPENROUTER_MODEL,
+        agentModel: env.OPENROUTER_MODEL_AGENT ?? env.OPENROUTER_MODEL,
+        baseUrl: env.OPENROUTER_BASE_URL,
+      };
+  }
+}
+
 export function configuration() {
   // `@nestjs/config` ya valido el entorno con `validateEnv`; aqui volvemos a
   // parsear para obtener el objeto tipado con los valores por defecto aplicados.
@@ -67,17 +94,9 @@ export function configuration() {
     ai: {
       provider: env.AI_PROVIDER,
       anthropicVersion: env.ANTHROPIC_API_VERSION,
-      apiKey: env.AI_PROVIDER === 'anthropic' ? env.ANTHROPIC_API_KEY : env.OPENROUTER_API_KEY,
-      model:
-        env.AI_MODEL_FAST ??
-        (env.AI_PROVIDER === 'anthropic'
-          ? env.ANTHROPIC_MODEL
-          : (env.OPENROUTER_MODEL_FAST ?? env.OPENROUTER_MODEL)),
-      agentModel:
-        env.AI_MODEL_AGENT ??
-        (env.AI_PROVIDER === 'anthropic'
-          ? env.ANTHROPIC_MODEL
-          : (env.OPENROUTER_MODEL_AGENT ?? env.OPENROUTER_MODEL)),
+      apiKey: aiProvider(env).apiKey,
+      model: env.AI_MODEL_FAST ?? aiProvider(env).model,
+      agentModel: env.AI_MODEL_AGENT ?? aiProvider(env).agentModel,
       agentEnabled: env.AI_AGENT_ENABLED,
       agentFallbackModels: env.AI_AGENT_FALLBACK_MODELS.split(',')
         .map((model) => model.trim())
@@ -103,13 +122,11 @@ export function configuration() {
       fallbackModels: env.OPENROUTER_FALLBACK_MODELS.split(',')
         .map((model) => model.trim())
         .filter(Boolean),
-      baseUrl: env.AI_PROVIDER === 'anthropic' ? env.ANTHROPIC_BASE_URL : env.OPENROUTER_BASE_URL,
+      baseUrl: aiProvider(env).baseUrl,
       openrouterBaseUrl: env.OPENROUTER_BASE_URL,
       // La disponibilidad se decide aqui una sola vez: los servicios preguntan
       // por este booleano en lugar de comprobar si hay clave cada vez.
-      enabled: Boolean(
-        env.AI_PROVIDER === 'anthropic' ? env.ANTHROPIC_API_KEY : env.OPENROUTER_API_KEY,
-      ),
+      enabled: Boolean(aiProvider(env).apiKey),
     },
 
     mail: {

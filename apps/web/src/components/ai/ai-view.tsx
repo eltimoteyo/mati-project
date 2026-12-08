@@ -21,7 +21,7 @@ import {
 import Link from 'next/link';
 
 import { PageHeader } from '@/components/common/page-header';
-import { useAiStatus } from '@/hooks/use-ai';
+import { useAiStatus, useTestAiConnection } from '@/hooks/use-ai';
 import { useAutomationSettings, useUpdateAutomationSettings } from '@/hooks/use-settings';
 
 import { AiLimitsCard } from './ai-limits-card';
@@ -112,6 +112,47 @@ function AutoReplyCard({ aiEnabled }: { aiEnabled: boolean }) {
 }
 
 /**
+ * Prueba real de la conexion con el proveedor de IA.
+ *
+ * "Disponible" solo significa que hay una clave configurada; esta prueba dice
+ * si el proveedor la acepta y, si no, el motivo exacto que da.
+ */
+function ConnectionTest() {
+  const test = useTestAiConnection();
+  const result = test.data;
+
+  return (
+    <div className="flex flex-col gap-2 border-t border-border pt-3">
+      <div className="flex flex-wrap items-center gap-3">
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          loading={test.isPending}
+          onClick={() => test.mutate()}
+        >
+          Probar conexion
+        </Button>
+        <span className="text-xs text-muted-foreground">
+          Hace una llamada real y minima al proveedor (cuesta una fraccion de centavo).
+        </span>
+      </div>
+      {result ? (
+        result.ok ? (
+          <p className="text-sm text-success">
+            Conectado: respondio {result.model} en {(result.latencyMs / 1000).toFixed(1)} s.
+          </p>
+        ) : (
+          <p className="text-sm break-words text-destructive">
+            Fallo la conexion: {result.error}
+          </p>
+        )
+      ) : null}
+    </div>
+  );
+}
+
+/**
  * Asistente de soporte.
  *
  * Esta pagina explica que hace y donde se usa; el asistente en si vive dentro
@@ -170,10 +211,11 @@ export function AiView() {
             </p>
           ) : (
             <p className="text-sm text-muted-foreground">
-              No hay proveedor configurado. Configura las credenciales de Anthropic u OpenRouter en
+              No hay proveedor configurado. Configura las credenciales de Gemini, Anthropic u OpenRouter en
               el servidor para activar el asistente.
             </p>
           )}
+          {status.data ? <ConnectionTest /> : null}
         </CardContent>
       </Card>
 

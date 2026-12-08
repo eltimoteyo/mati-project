@@ -167,7 +167,7 @@ export function AiLimitsCard() {
         ) : (
           <form onSubmit={onSubmit} noValidate className="flex flex-col gap-8">
             <section className="flex flex-col gap-4">
-              <SectionTitle>Razonamiento y tokens (solo Claude)</SectionTitle>
+              <SectionTitle>Razonamiento y tokens (Claude y Gemini)</SectionTitle>
               <div className="grid gap-5 sm:grid-cols-2">
                 {effortField(
                   'agentEffort',
@@ -235,13 +235,13 @@ export function AiLimitsCard() {
                 {numberField(
                   'inputPriceUsdPerMillion',
                   'Precio de entrada (USD por millon)',
-                  'Claude Sonnet 5.5: 2. Vacio = no se calcula el gasto.',
+                  'Segun la web del proveedor. Vacio = no se calcula el gasto.',
                   '0.01',
                 )}
                 {numberField(
                   'outputPriceUsdPerMillion',
                   'Precio de salida (USD por millon)',
-                  'Claude Sonnet 5.5: 10.',
+                  'Segun la web del proveedor.',
                   '0.01',
                 )}
               </div>

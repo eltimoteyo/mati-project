@@ -5,6 +5,7 @@ import type { ConfigService } from '@nestjs/config';
 import { configuration, type AppConfig } from '../src/config/configuration.js';
 import { AiGateway } from '../src/ai/ai-gateway.service.js';
 import { AnthropicProvider } from '../src/ai/providers/anthropic.provider.js';
+import { GeminiProvider } from '../src/ai/providers/gemini.provider.js';
 import { OpenRouterProvider } from '../src/ai/providers/openrouter.provider.js';
 import type { AiMessage } from '../src/ai/interfaces/ai-provider.interface.js';
 import { SUPPORT_SYSTEM_PROMPT } from '../src/inbox/agent/support-agent.service.js';
@@ -40,6 +41,7 @@ const gateway = new AiGateway(
   config,
   new OpenRouterProvider(config),
   new AnthropicProvider(config),
+  new GeminiProvider(config),
 );
 const scenarios = JSON.parse(await readFile(source, 'utf8')) as Scenario[];
 const results: Array<{

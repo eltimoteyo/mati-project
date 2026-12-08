@@ -23,6 +23,14 @@ export function useAiStatus() {
   });
 }
 
+/** Prueba la conexion real con el proveedor; el resultado se muestra en la tarjeta de estado. */
+export function useTestAiConnection() {
+  return useMutation({
+    mutationFn: () => aiService.testConnection(),
+    onError: (error) => notify.fromError(error, 'No se pudo hacer la prueba.'),
+  });
+}
+
 export function useSuggestReply() {
   return useMutation({
     mutationFn: ({ idOrCode, input }: { idOrCode: string; input: AiSuggestReplyInput }) =>

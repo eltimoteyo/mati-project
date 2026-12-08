@@ -158,4 +158,17 @@ describe('Contratos de proveedores de IA', () => {
     expect(envSchema.parse({ ...base, AI_PROVIDER: 'anthropic' }).ANTHROPIC_MODEL).toBeTruthy();
     expect(envSchema.safeParse({ ...base, AI_PROVIDER: 'invented' }).success).toBe(false);
   });
+  it('quita comillas y espacios pegados con la clave del proveedor', () => {
+    const base = {
+      DATABASE_URL: 'postgresql://localhost/test',
+      JWT_SECRET: 'x'.repeat(40),
+      JWT_REFRESH_SECRET: 'y'.repeat(40),
+    };
+    expect(envSchema.parse({ ...base, ANTHROPIC_API_KEY: ' "sk-ant-abc" ' }).ANTHROPIC_API_KEY).toBe(
+      'sk-ant-abc',
+    );
+    expect(envSchema.parse({ ...base, OPENROUTER_API_KEY: "'sk-or-abc'" }).OPENROUTER_API_KEY).toBe(
+      'sk-or-abc',
+    );
+  });
 });

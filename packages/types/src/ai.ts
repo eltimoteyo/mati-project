@@ -18,6 +18,17 @@ export interface AiStatus {
   model: string | null;
 }
 
+/** Resultado de una llamada real de prueba al proveedor de IA. */
+export interface AiConnectionTest {
+  ok: boolean;
+  provider: string | null;
+  /** Modelo que respondio, o el configurado si fallo. */
+  model: string | null;
+  latencyMs: number;
+  /** Motivo del fallo tal como lo da el proveedor. */
+  error: string | null;
+}
+
 export const AI_REPLY_TONES = {
   NEUTRAL: 'NEUTRAL',
   EMPATHETIC: 'EMPATHETIC',

@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { AiGateway } from '../src/ai/ai-gateway.service';
 import { AnthropicProvider } from '../src/ai/providers/anthropic.provider';
+import type { GeminiProvider } from '../src/ai/providers/gemini.provider';
 import type { OpenRouterProvider } from '../src/ai/providers/openrouter.provider';
 import type { AppConfig } from '../src/config/configuration';
 import type { PrismaService } from '../src/database/prisma.service';
@@ -106,6 +107,7 @@ describe('Limites de la IA', () => {
       aiConfig(),
       {} as OpenRouterProvider,
       new AnthropicProvider(aiConfig()),
+      {} as GeminiProvider,
       service,
     );
 
@@ -133,6 +135,25 @@ describe('Limites de la IA', () => {
     const body = JSON.parse(fetchMock.mock.calls[0]![1].body as string) as Record<string, unknown>;
     expect(body.tool_choice).toEqual({ type: 'none' });
     expect(body.tools).toHaveLength(1);
+  });
+
+  it('el error incluye el motivo que da Anthropic, no solo el codigo', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue(
+        new Response(
+          JSON.stringify({
+            type: 'error',
+            error: { type: 'authentication_error', message: 'invalid x-api-key' },
+          }),
+          { status: 401 },
+        ),
+      ),
+    );
+
+    await expect(
+      new AnthropicProvider(aiConfig()).complete([{ role: 'user', content: 'Hola' }]),
+    ).rejects.toThrow('Anthropic no disponible (HTTP 401: invalid x-api-key)');
   });
 
   it('no envia el esfuerzo a modelos anteriores que lo rechazan', async () => {

@@ -5,6 +5,7 @@ import { AiController } from './ai.controller';
 import { AiService } from './ai.service';
 import { AiGateway } from './ai-gateway.service';
 import { AnthropicProvider } from './providers/anthropic.provider';
+import { GeminiProvider } from './providers/gemini.provider';
 import { OpenRouterProvider } from './providers/openrouter.provider';
 
 /**
@@ -16,7 +17,7 @@ import { OpenRouterProvider } from './providers/openrouter.provider';
 @Module({
   imports: [forwardRef(() => TicketsModule)],
   controllers: [AiController],
-  providers: [OpenRouterProvider, AnthropicProvider, AiGateway, AiService],
+  providers: [OpenRouterProvider, AnthropicProvider, GeminiProvider, AiGateway, AiService],
   exports: [AiService, AiGateway],
 })
 export class AiModule {}

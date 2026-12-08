@@ -1,4 +1,10 @@
-import type { AiClassification, AiStatus, AiSuggestion, AiSummary } from '@conit/types';
+import type {
+  AiClassification,
+  AiConnectionTest,
+  AiStatus,
+  AiSuggestion,
+  AiSummary,
+} from '@conit/types';
 import { USER_ROLES } from '@conit/types';
 import { Body, Controller, Get, HttpCode, HttpStatus, Param, Post } from '@nestjs/common';
 import { ApiCookieAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
@@ -39,6 +45,20 @@ export class AiController {
   @ApiEnvelopeResponse(AiStatusDto)
   getStatus(): AiStatus {
     return this.aiService.getStatus();
+  }
+
+  @Post('test')
+  @Roles(USER_ROLES.ADMIN)
+  @HttpCode(HttpStatus.OK)
+  @ResponseMessage('Prueba de conexion con la IA realizada')
+  @ApiOperation({
+    summary: 'Probar la conexion con el proveedor de IA',
+    description:
+      'Hace una llamada real y minima. Si falla, devuelve el motivo que da el proveedor ' +
+      '(clave invalida, sin saldo, modelo inexistente) en lugar de un error HTTP.',
+  })
+  testConnection(): Promise<AiConnectionTest> {
+    return this.aiService.testConnection();
   }
 
   @Post('tickets/:idOrCode/reply')

@@ -105,8 +105,17 @@ export class AnthropicProvider implements AiProvider {
         ? AbortSignal.any([options.signal, AbortSignal.timeout(CALL_TIMEOUT_WITH_SIGNAL_MS)])
         : AbortSignal.timeout(CALL_TIMEOUT_MS),
     });
-    if (!response.ok)
-      throw new ServiceUnavailableException(`Anthropic no disponible (HTTP ${response.status})`);
+    if (!response.ok) {
+      // El motivo de Anthropic ("invalid x-api-key", "credit balance is too
+      // low"...) es lo que permite saber que arreglar; el codigo solo no basta.
+      const detail = await response
+        .json()
+        .then((body: unknown) => (body as { error?: { message?: string } }).error?.message ?? '')
+        .catch(() => '');
+      throw new ServiceUnavailableException(
+        `Anthropic no disponible (HTTP ${response.status}${detail ? `: ${detail.slice(0, 120)}` : ''})`,
+      );
+    }
     const payload = (await response.json()) as {
       model: string;
       content: Array<{ type: string; text?: string; id: string; name: string; input: unknown }>;

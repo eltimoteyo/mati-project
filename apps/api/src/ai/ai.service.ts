@@ -1,6 +1,7 @@
 import {
   AI_REPLY_TONES,
   type AiClassification,
+  type AiConnectionTest,
   type AiReplyTone,
   type AiStatus,
   type AiSuggestion,
@@ -173,6 +174,50 @@ export class AiService {
       agentModel: this.provider.isAvailable() ? this.config.agentModel : null,
       model: this.provider.isAvailable() ? this.config.model : null,
     };
+  }
+
+  /**
+   * Llamada real y minima al proveedor.
+   *
+   * `getStatus` solo dice si hay clave configurada; esto dice si el proveedor
+   * la acepta y contesta, con su motivo exacto si no (clave invalida, sin
+   * saldo, modelo inexistente). Cuesta una fraccion de centavo.
+   */
+  async testConnection(): Promise<AiConnectionTest> {
+    const started = Date.now();
+
+    if (!this.provider.isAvailable()) {
+      return {
+        ok: false,
+        provider: this.config.provider ?? null,
+        model: null,
+        latencyMs: 0,
+        error: 'No hay clave de IA configurada en el servidor.',
+      };
+    }
+
+    try {
+      const completion = await this.provider.complete(
+        [{ role: 'user', content: 'Responde solo con la palabra: ok' }],
+        { model: this.config.agentModel ?? this.config.model, maxTokens: 50, effort: 'low' },
+      );
+
+      return {
+        ok: true,
+        provider: completion.provider,
+        model: completion.model,
+        latencyMs: Date.now() - started,
+        error: null,
+      };
+    } catch (error) {
+      return {
+        ok: false,
+        provider: this.config.provider ?? null,
+        model: this.config.agentModel ?? this.config.model ?? null,
+        latencyMs: Date.now() - started,
+        error: error instanceof Error ? error.message.slice(0, 300) : 'Error desconocido',
+      };
+    }
   }
 
   /* ---------------------------------------------------------------------------

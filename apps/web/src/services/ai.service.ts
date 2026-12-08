@@ -1,5 +1,6 @@
 import type {
   AiClassification,
+  AiConnectionTest,
   AiStatus,
   AiSuggestion,
   AiSuggestReplyInput,
@@ -17,6 +18,11 @@ import { apiClient } from '@/lib/api-client';
 export const aiService = {
   status(): Promise<AiStatus> {
     return apiClient.get<AiStatus>('/ai/status');
+  },
+
+  /** Llamada real al proveedor: dice si acepta la clave y por que no, si falla. */
+  testConnection(): Promise<AiConnectionTest> {
+    return apiClient.post<AiConnectionTest>('/ai/test', {});
   },
 
   suggestReply(idOrCode: string, input: AiSuggestReplyInput = {}): Promise<AiSuggestion> {

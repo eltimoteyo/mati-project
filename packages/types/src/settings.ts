@@ -14,7 +14,7 @@ export interface AutomationSettings {
 
 export type UpdateAutomationSettingsInput = Partial<AutomationSettings>;
 
-/** Cuanto razona el modelo antes de responder. Solo lo aplica Claude (Anthropic). */
+/** Cuanto razona el modelo antes de responder. Lo aplican Claude y Gemini. */
 export const AI_EFFORT_LEVELS = {
   LOW: 'low',
   MEDIUM: 'medium',
